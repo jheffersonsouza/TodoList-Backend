@@ -1,0 +1,11 @@
+package repository
+
+import "github.com/google/uuid"
+
+type ITodoRepository interface {
+	// parece q go nao tem um implements da vida, os metodos tem tudo que dar match nas impl. que eu fazer pra considerar que "implementa"
+	Toggle(id string) (enabled bool, res bool)
+	Add(text string) (id string, res bool)
+	Pop(id string) (target Todo, res bool)
+	Get() map[uuid.UUID]Todo
+}
