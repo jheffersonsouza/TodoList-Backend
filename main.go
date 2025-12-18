@@ -4,10 +4,16 @@ import (
 	"fmt"
 	"todolist-backend/src/repository"
 
+	"math/rand/v2"
+
 	"github.com/google/uuid"
 )
 
 func main() {
+
+}
+
+func main_test() {
 	fmt.Println("Iniciando!")
 	inMemoryTodoRepository := repository.InMemoryTodoRepository{TodoList: make(map[uuid.UUID]repository.Todo)}
 
@@ -18,16 +24,18 @@ func main() {
 	// preciso revisar melhor ocmo funciona os ponteiro, e a passa de por referencia ou valor de cada tipo
 	printState(&inMemoryTodoRepository)
 
-	// troca o primeiro usando essa gambiarra so rpa teste, depois ver o eq ao random choice do Go
-	id := ""
-	for k, _ := range inMemoryTodoRepository.TodoList {
-		id = k.String()
+	id, err := choice(inMemoryTodoRepository.TodoList)
+	if !err {
 		inMemoryTodoRepository.Toggle(id)
-		break
 	}
+
 	fmt.Println(" ")
 	printState(&inMemoryTodoRepository)
-	fmt.Println(inMemoryTodoRepository.Pop(id))
+
+	id2, err := choice(inMemoryTodoRepository.TodoList)
+	if !err {
+		fmt.Println(inMemoryTodoRepository.Pop(id2))
+	}
 
 	fmt.Println(" ")
 	printState(&inMemoryTodoRepository)
@@ -41,4 +49,15 @@ func printState(todoRepo repository.ITodoRepository) {
 		fmt.Print(sel)
 		fmt.Println(" -", v.Text)
 	}
+}
+func choice(todoList map[uuid.UUID]repository.Todo) (id uuid.UUID, err bool) {
+	i := rand.IntN(len(todoList))
+	count := 0
+	for key := range todoList {
+		if count == i {
+			return key, false
+		}
+		count++
+	}
+	return uuid.UUID{}, true
 }
