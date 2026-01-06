@@ -14,4 +14,12 @@ ja q aqui é um sistema de todo unico por enquanto
 Pensei em usar id pra usuario(talvez um que seja incremental) e ai cada usuario tem uma lista de Todo.
 seria tipo map[uuid][]Todo. Implementar isso depois de ver mais videos sobre como fazer uma rest api em Go.
 
+Acabou sendo isso, so que a maneira que implementei é muito inferior, com certeza go deve ter algo mais eficiente.
+
+TODO:
+- Ver sobre rest api no Go
+- Ver sobre concorrencia(acho que as goroutines)
+- entender melhor as estruturas do Go (ter que fazer o shift no slice pra remover um elemento com certeza deve ter algo mais pratico)
+- Criar um project pra melhor organização das tarefas(usar a llm pra classificar dificuldade que é aprender cada assunto da task)
+
 

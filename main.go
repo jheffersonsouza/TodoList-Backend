@@ -10,54 +10,54 @@ import (
 )
 
 func main() {
+	inMemoryTodoRepository := repository.InMemoryTodoRepository{UserList: make(map[uuid.UUID][]repository.Todo)}
 
-}
+	user1 := uuid.New()
+	user2 := uuid.New()
 
-func main_test() {
-	fmt.Println("Iniciando!")
-	inMemoryTodoRepository := repository.InMemoryTodoRepository{TodoList: make(map[uuid.UUID]repository.Todo)}
+	fmt.Println("user 1 - Adicionando tarefas")
+	inMemoryTodoRepository.Add(user1, "Lavar a casa")
+	inMemoryTodoRepository.Add(user1, "Limpar as louças")
 
-	inMemoryTodoRepository.Add("Lavar a casa")
-	inMemoryTodoRepository.Add("Limpar as louças")
-	inMemoryTodoRepository.Add("Fazer dever de casa")
+	fmt.Println("u2 - adicioando tarefas")
+	inMemoryTodoRepository.Add(user2, "Fazer dever de casa")
+	inMemoryTodoRepository.Add(user2, "Estudar Go")
 
-	// preciso revisar melhor ocmo funciona os ponteiro, e a passa de por referencia ou valor de cada tipo
+	fmt.Println("memoria inicial:")
 	printState(&inMemoryTodoRepository)
 
-	id, err := choice(inMemoryTodoRepository.TodoList)
-	if !err {
-		inMemoryTodoRepository.Toggle(id)
+	fmt.Println("u1 - toggle em tarefa aleatoria")
+	if taskId, ok := choice(inMemoryTodoRepository.UserList[user1]); ok {
+		inMemoryTodoRepository.Toggle(user1, taskId)
 	}
 
-	fmt.Println(" ")
-	printState(&inMemoryTodoRepository)
-
-	id2, err := choice(inMemoryTodoRepository.TodoList)
-	if !err {
-		fmt.Println(inMemoryTodoRepository.Pop(id2))
+	fmt.Println("u2 - remover tarefa aleatoria")
+	if taskId, ok := choice(inMemoryTodoRepository.UserList[user2]); ok {
+		inMemoryTodoRepository.Pop(user2, taskId)
 	}
 
-	fmt.Println(" ")
+	fmt.Println("Banco final:")
 	printState(&inMemoryTodoRepository)
 }
+
 func printState(todoRepo repository.ITodoRepository) {
-	for _, v := range todoRepo.Get() {
-		sel := "[]" // n selecionado por padrao
-		if v.Completed {
-			sel = "[X]"
+	for userId, todoList := range todoRepo.Get() {
+		fmt.Printf("User: %s\n", userId)
+		for _, v := range todoList {
+			sel := "[]" // n selecionado por padrao
+			if v.Completed {
+				sel = "[X]"
+			}
+			fmt.Print(sel)
+			fmt.Println(" -", v.Text)
 		}
-		fmt.Print(sel)
-		fmt.Println(" -", v.Text)
 	}
 }
-func choice(todoList map[uuid.UUID]repository.Todo) (id uuid.UUID, err bool) {
-	i := rand.IntN(len(todoList))
-	count := 0
-	for key := range todoList {
-		if count == i {
-			return key, false
-		}
-		count++
+
+func choice(todoList []repository.Todo) (id uuid.UUID, ok bool) {
+	if len(todoList) == 0 {
+		return uuid.UUID{}, false
 	}
-	return uuid.UUID{}, true
+	i := rand.IntN(len(todoList))
+	return todoList[i].Id, true
 }
